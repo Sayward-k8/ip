@@ -1,0 +1,31 @@
+#!ipxe
+
+:start
+menu PXE Boot Menu
+item --key 1 windows Boot Windows (MDT)
+item --key 2 ubuntu Install Ubuntu 22.04 LTS
+item --key 3 local Boot from Local Disk
+item --key 4 reboot Reboot
+choose --timeout 10000 --default windows && goto ${menu}
+
+:windows
+# Загружаем штатный загрузчик WDS (MDT)
+chain tftp://${next-server}/Boot/x64/pxeboot.0 || goto error
+boot
+
+:ubuntu
+# Загружаем Ubuntu netboot
+kernel http://${next-server}/ubuntu/vmlinuz
+initrd http://${next-server}/ubuntu/initrd
+boot
+
+:local
+exit 0
+
+:reboot
+reboot
+
+:error
+echo Error loading! Returning to menu...
+sleep 3
+goto start
